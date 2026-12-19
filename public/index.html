@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Object Detection System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Object Detection System</h1>
+        <p>AI-Powered Object Detection Using YOLO11</p>
+    </header>
+
+    <main>
+        <section class="upload-section">
+            <h2>Object Detection</h2>
+
+            <label for="modelSelect">Select Detection Model</label>
+            <select id="modelSelect">
+                <option value="electricfan">Electric Fan</option>
+                <option value="wristwatch">Wristwatch</option>
+                <option value="lightswitch">Light Switch</option>
+            </select>
+
+            <div class="confidence-control">
+                <label for="confidenceSlider">
+             Confidence Threshold:
+                <span id="confidenceValue">25%</span>
+                </label>
+
+                <input
+                    type="range"
+                    id="confidenceSlider"
+                    min="10"
+                    max="90"
+                    value="25"
+                    step="5"
+    >
+            </div>
+
+            <h3>Option 1: Upload an Image</h3>
+
+            <label for="imageInput">Choose an Image</label>
+            <input type="file" id="imageInput" accept="image/*">
+
+            <div class="preview-container">
+                <img id="imagePreview" alt="Image Preview">
+                <video id="cameraPreview" autoplay playsinline muted></video>
+                <canvas id="detectionCanvas"></canvas>
+            </div>
+
+            <button id="detectButton" disabled>
+                Detect Objects in Image
+            </button>
+
+            <hr>
+
+            <h3>Option 2: Use Your Camera</h3>
+
+            <div class="camera-controls">
+                <button id="startCameraButton">
+                    Start Camera
+                </button>
+
+                <button id="stopCameraButton" disabled>
+                    Stop Camera
+                </button>
+            </div>
+
+            <p id="statusMessage">
+                Select a model and upload an image or start your camera.
+            </p>
+        </section>
+
+        <section class="results-section">
+            <h2>Detection Results</h2>
+            <div id="results">
+                No detections yet.
+            </div>
+        </section>
+    </main>
+
+    <script src="/ort/ort.min.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
