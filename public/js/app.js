@@ -295,11 +295,15 @@ function drawDetections(detections, label, sourceWidth, sourceHeight) {
 
 function displayResults(detections, label) {
     if (detections.length === 0) {
-        results.textContent = "No object detected.";
+        results.textContent = "No object detected at " + Math.round(CONFIDENCE_THRESHOLD * 100) + "% threshold. Objects counted: 0";
         return;
     }
 
     results.innerHTML = "";
+
+    const total = document.createElement("p");
+    total.innerHTML = "<strong>Objects counted: " + detections.length + "</strong>";
+    results.appendChild(total);
 
     detections.forEach((detection, index) => {
         const item = document.createElement("p");
@@ -355,6 +359,10 @@ async function runDetection(source, isCamera = false) {
         );
 
         displayResults(detections, label);
+
+        window.dispatchEvent(new CustomEvent("detection-done", { detail: {
+        modelName, label, detections, inferenceTime, isCamera, source,
+        threshold: CONFIDENCE_THRESHOLD } }));
 
         if (isCamera) {
             statusMessage.textContent =
@@ -540,3 +548,5 @@ confidenceSlider.addEventListener("input", () => {
 
     confidenceValue.textContent = confidenceSlider.value + "%";
 });
+
+window.runDetection = runDetection;

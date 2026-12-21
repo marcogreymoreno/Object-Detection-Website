@@ -1,88 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Object Detection System</title>
-    <link rel="stylesheet" href="/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Object Detection System</title>
+<link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+<header><h1>Object Detection System</h1></header>
+<div id="toast"></div>
 
-    <header>
-        <h1>Object Detection System</h1>
-    </header>
+<section id="authView" class="card narrow">
+  <h2>Sign in</h2>
+  <input id="fullName" placeholder="Full name (register only)">
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="password" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
+  <div class="row"><button id="loginBtn">Log in</button><button id="registerBtn" class="alt">Register</button></div>
+  <p id="authMsg" class="muted"></p>
+</section>
 
-    <main>
-        <section class="upload-section">
-            <h2>Object Detection</h2>
+<div id="appView" hidden>
+  <nav>
+    <a href="#dashboard">Dashboard</a><a href="#detect">Detect</a><a href="#history">History</a>
+    <a href="#feedback">Feedback</a><a href="#models">Models</a><a href="#perf">Performance</a>
+    <a href="#admin" class="admin-only">Users</a>
+    <span class="grow"></span><span id="who" class="muted"></span><button id="logoutBtn" class="alt">Log out</button>
+  </nav>
 
-            <label for="modelSelect">Select Detection Model</label>
-            <select id="modelSelect">
-                <option value="electricfan">Electric Fan</option>
-                <option value="wristwatch">Wristwatch</option>
-                <option value="lightswitch">Light Switch</option>
-            </select>
+  <main>
+    <section id="v-dashboard" class="view">
+      <h2>Dashboard</h2><div id="modelCards" class="grid"></div>
+      <label>Period <select id="period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label>
+      <div id="stats" class="grid"></div><div id="bars"></div>
+    </section>
 
-            <div class="confidence-control">
-                <label for="confidenceSlider">
-             Confidence Threshold:
-                <span id="confidenceValue">25%</span>
-                </label>
+    <section id="v-detect" class="view">
+      <div class="two">
+      <div class="card upload-section">
+        <h2>Object Detection</h2>
+        <label for="modelSelect">Select Detection Model</label>
+        <select id="modelSelect">
+          <option value="electricfan">Electric Fan</option>
+          <option value="wristwatch">Wristwatch</option>
+          <option value="lightswitch">Light Switch</option>
+        </select>
+        <div class="confidence-control">
+          <label for="confidenceSlider">Confidence Threshold: <span id="confidenceValue">25%</span></label>
+          <input type="range" id="confidenceSlider" min="10" max="90" value="25" step="5">
+        </div>
+        <h3>Option 1: Upload one or more images</h3>
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="preview-container">
+          <img id="imagePreview" alt="Image Preview">
+          <video id="cameraPreview" autoplay playsinline muted></video>
+          <canvas id="detectionCanvas"></canvas>
+        </div>
+        <button id="detectButton" disabled>Detect Objects in Image</button>
+        <hr>
+        <h3>Option 2: Use Your Camera</h3>
+        <div class="camera-controls">
+          <button id="startCameraButton">Start Camera</button>
+          <button id="stopCameraButton" disabled>Stop Camera</button>
+          <button id="saveFrameBtn" class="alt">Save this frame</button>
+        </div>
+        <p id="statusMessage">Select a model and upload an image or start your camera.</p>
+      </div>
+      <div class="card results-section">
+        <h2>Detection Results</h2>
+        <div id="results">No detections yet.</div>
+        <div id="batchResults"></div>
+      </div>
+      </div>
+    </section>
 
-                <input
-                    type="range"
-                    id="confidenceSlider"
-                    min="10"
-                    max="90"
-                    value="25"
-                    step="5"
-    >
-            </div>
+    <section id="v-history" class="view">
+      <h2>Detection History</h2>
+      <div class="filters">
+        <select id="fModel"><option value="">All models</option><option value="electricfan">Electric Fan</option><option value="lightswitch">Light Switch</option><option value="wristwatch">Wristwatch</option></select>
+        <input id="fFrom" type="date"><input id="fTo" type="date"><input id="fText" placeholder="Search image name">
+        <label><input id="fZero" type="checkbox"> Zero detections only</label>
+        <button id="fApply">Apply</button><button id="csvBtn" class="alt">Export CSV report</button>
+      </div>
+      <div class="scroll"><table id="histTable"></table></div>
+    </section>
 
-            <h3>Option 1: Upload an Image</h3>
+    <section id="v-feedback" class="view"><h2>Incorrect Detection Feedback</h2><div class="scroll"><table id="fbTable"></table></div></section>
+    <section id="v-models" class="view"><h2>Model Information</h2><div id="modelInfo"></div></section>
+    <section id="v-perf" class="view"><h2>Model Performance (test split)</h2><div id="perfBox"></div></section>
+    <section id="v-admin" class="view"><h2>User Management</h2><div class="scroll"><table id="userTable"></table></div></section>
+  </main>
+</div>
 
-            <label for="imageInput">Choose an Image</label>
-            <input type="file" id="imageInput" accept="image/*">
+<div id="modal" hidden><div class="card"><button id="closeModal" class="alt">Close</button><div id="modalBody"></div></div></div>
 
-            <div class="preview-container">
-                <img id="imagePreview" alt="Image Preview">
-                <video id="cameraPreview" autoplay playsinline muted></video>
-                <canvas id="detectionCanvas"></canvas>
-            </div>
-
-            <button id="detectButton" disabled>
-                Detect Objects in Image
-            </button>
-
-            <hr>
-
-            <h3>Option 2: Use Your Camera</h3>
-
-            <div class="camera-controls">
-                <button id="startCameraButton">
-                    Start Camera
-                </button>
-
-                <button id="stopCameraButton" disabled>
-                    Stop Camera
-                </button>
-            </div>
-
-            <p id="statusMessage">
-                Select a model and upload an image or start your camera.
-            </p>
-        </section>
-
-        <section class="results-section">
-            <h2>Detection Results</h2>
-            <div id="results">
-                No detections yet.
-            </div>
-        </section>
-    </main>
-
-    <script src="/ort/ort.min.js"></script>
-    <script src="/js/app.js"></script>
+<script src="/ort/ort.min.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/features.js"></script>
 </body>
 </html>
